@@ -1,0 +1,9 @@
+fastapi>=0.110.0,<1.0.0
+uvicorn[standard]>=0.27.0,<1.0.0
+python-multipart>=0.0.9
+paddleocr>=2.7.0
+paddlepaddle>=3.0.0
+pillow>=10.0.0,<12.0.0
+# Complément ONNX (GitHub RapidAI/RapidOCR) — fusionné avec Paddle sur le crop captcha.
+# Runtime CPU par défaut (onnxruntime). Pour ORT sur GPU : voir Dockerfile.gpu / requirements-gpu.txt.
+rapidocr-onnxruntime>=1.3.24,<1.5

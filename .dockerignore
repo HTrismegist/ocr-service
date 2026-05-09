@@ -1,0 +1,6 @@
+__pycache__
+.git
+.venv
+venv
+_tmp_whl
+_test_captcha

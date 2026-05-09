@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+.env
+.env.*.local
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Outils / artefacts locaux
+_tmp_whl/
+*.log
+
+# Sorties de bench locales (optionnel — décommenter si tu ne veux pas les versionner)
+# _test_captcha/ocr_*.json
+# _test_captcha/batch_ocr_summary.txt

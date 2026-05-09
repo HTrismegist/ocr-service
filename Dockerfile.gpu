@@ -1,0 +1,38 @@
+# OCR service sur GPU — image de base Paddle officielle (CUDA + cuDNN inclus).
+# Tags : https://hub.docker.com/r/paddlepaddle/paddle/tags (les anciens tags peuvent disparaître).
+#
+# Build : docker build -f Dockerfile.gpu -t ocr-service:gpu .
+# Run   : docker run --gpus all -p 9889:9888 ocr-service:gpu
+#
+# Important : ne pas exécuter « import paddle » pendant le build Docker classique : il manque
+# libcuda.so.1 (driver NVIDIA) tant que le conteneur n’est pas lancé avec --gpus.
+# La vérif CUDA se fait au runtime : GET /health.
+#
+FROM paddlepaddle/paddle:3.3.1-gpu-cuda12.6-cudnn9.5
+
+# OpenCV (paddleocr / paddlex) attend libGL — absente de l’image Paddle minimale.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        libgl1 \
+        libglib2.0-0 \
+        libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+ENV FLAGS_use_mkldnn=0
+ENV NVIDIA_VISIBLE_DEVICES=all
+ENV NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+COPY requirements-gpu.txt .
+# rapidocr-onnxruntime tire onnxruntime (CPU) ; on le remplace par onnxruntime-gpu.
+RUN pip install --no-cache-dir -r requirements-gpu.txt \
+ && pip uninstall -y onnxruntime \
+ && pip install --no-cache-dir "onnxruntime-gpu>=1.17.0,<2" \
+ && python -c "import onnxruntime as ort; print('onnxruntime providers:', ort.get_available_providers())"
+
+COPY app.py .
+
+EXPOSE 9888
+
+CMD ["uvicorn", "app:app", "--host", "0.0.0.0", "--port", "9888"]
